@@ -1,9 +1,15 @@
 const express = require("express");
-const { getWeatherForecast } = require("../controllers/weatherController");
+const {
+  getWeatherForecast,
+} = require("../controllers/weatherController");
+const validate = require("../middleware/validationMiddleware");
+const { forecastQuerySchema } = require("../middleware/weatherValidator");
 
 const router = express.Router();
 
-// GET /api/weather/forecast?latitude=38.98&longitude=-76.93
-router.get("/forecast", getWeatherForecast);
+// Define the route for getting the weather forecast
+// The validation middleware runs before the controller.
+// It validates req.query against the forecastQuerySchema.
+router.get("/forecast", validate(forecastQuerySchema), getWeatherForecast);
 
 module.exports = router;

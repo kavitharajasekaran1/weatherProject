@@ -2,6 +2,7 @@
  * @fileoverview This module provides standardized success and error response handlers for the Express application.
  */
 
+const logger = require("./logger");
 /**
  * Sends a standardized success JSON response.
  * @param {object} res - The Express response object.
@@ -29,7 +30,27 @@ const sendErrorResponse = (res, message, statusCode = 500) => {
   });
 };
 
+/**
+ * Handles errors from the global error middleware, sending a standardized response.
+ * It checks for custom errors with a `statusCode` property.
+ * @param {object} err - The error object.
+ * @param {object} res - The Express response object.
+ * @param {string} traceId - The unique ID for the request.
+ * @returns {void}
+ */
+const handleGlobalError = (err, res, traceId) => {
+  // Log the error with context
+  logger.error(err.message, { stack: err.stack, traceId });
+
+  // Use the status code from our custom error, or default to 500
+  const statusCode = err.statusCode || 500;
+  const message = err.statusCode ? err.message : `An unexpected internal server error occurred. TraceID: ${traceId}`;
+
+  sendErrorResponse(res, message, statusCode);
+};
+
 module.exports = {
   sendSuccessResponse,
   sendErrorResponse,
+  handleGlobalError,
 };
